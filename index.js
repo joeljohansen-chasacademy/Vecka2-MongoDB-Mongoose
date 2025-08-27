@@ -20,10 +20,47 @@ mongoose
 
 //GET all books
 app.get("/books", async (req, res) => {
-	//Hämta böcker från databasen, hämta alla.
-	//db.books.find({}); mongo shell versionen
 	try {
-		const books = await Book.find();
+		const { genre, year, author, sort, limit } = req.query;
+
+		//db.composers.find({born:{$gt:1500}})
+
+		let filter = {};
+
+		if (genre) {
+			filter.genre = new RegExp(genre, "i");
+		}
+
+		if (author) {
+			filter.author = new RegExp(author, "i");
+		}
+
+		if (year) {
+			filter.year = parseInt(year);
+		}
+
+		//Jag hade glömt att ta bort await här!
+		//Det stod förut alltså: let query = await Book.find(filter);
+		//Därför kunde jag inte fortsätta jobba med query senare.
+		let query = Book.find(filter);
+
+		if (sort) {
+			if (sort === "year-asc") {
+				query = query.sort({ year: 1 });
+			} else if (sort === "year-desc") {
+				query = query.sort({ year: -1 });
+			}
+		}
+
+		if (limit) {
+			const limitNumber = parseInt(limit);
+			query = query.limit(limitNumber);
+		}
+
+		query = query.select("title author year");
+
+		//Istället vill vi göra vår await här :)
+		const books = await query;
 		return res.json(books);
 	} catch (error) {
 		return res.status(500).json({ error: error.message });
