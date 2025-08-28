@@ -23,14 +23,13 @@ app.get("/books", async (req, res) => {
 	try {
 		const { genre, year, author, sort, limit } = req.query;
 
-		//db.composers.find({born:{$gt:1500}})
-
 		let filter = {};
+
+		//db.books.find({year: {$gt:1900}})
 
 		if (genre) {
 			filter.genre = new RegExp(genre, "i");
 		}
-
 		if (author) {
 			filter.author = new RegExp(author, "i");
 		}
@@ -39,9 +38,6 @@ app.get("/books", async (req, res) => {
 			filter.year = parseInt(year);
 		}
 
-		//Jag hade glömt att ta bort await här!
-		//Det stod förut alltså: let query = await Book.find(filter);
-		//Därför kunde jag inte fortsätta jobba med query senare.
 		let query = Book.find(filter);
 
 		if (sort) {
@@ -53,14 +49,14 @@ app.get("/books", async (req, res) => {
 		}
 
 		if (limit) {
-			const limitNumber = parseInt(limit);
-			query = query.limit(limitNumber);
+			const limitNum = parseInt(limit);
+			query = query.limit(limitNum);
 		}
 
-		query = query.select("title author year");
+		query = query.select("title author");
 
-		//Istället vill vi göra vår await här :)
 		const books = await query;
+
 		return res.json(books);
 	} catch (error) {
 		return res.status(500).json({ error: error.message });
